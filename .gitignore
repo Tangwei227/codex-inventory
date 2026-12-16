@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.env*
+reports/
+*.local.*
+*inventory*.json
+*inventory*.html
+session*.json
+manifest*.json

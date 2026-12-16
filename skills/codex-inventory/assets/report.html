@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Codex Inventory</title>
+<style>
+:root{--ink:#1a3437;--green:#076155;--rule:#d8e4df;--muted:#526b6e;--bg:#fbfcf9;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1260px;margin:auto;padding:30px clamp(16px,4vw,54px) 46px}
+header,.heading,nav,.sub,.actions,.status,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:2px solid var(--ink);padding-bottom:14px}
+.brand{font:600 14px var(--mono);letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+.brand span{padding:6px 7px;background:var(--green);color:white;border-radius:6px;font:600 13px var(--mono)}
+.date,small,.sub,footer,.caption{font-size:13px;color:var(--muted)}
+.heading{margin:28px 0 20px}.heading p{margin:4px 0 0;max-width:48em}
+h1{margin:0;font-size:clamp(26px,3vw,38px);letter-spacing:-.045em;line-height:1.23}
+.stats{display:flex;margin:0;gap:22px;flex-shrink:0}.stats div{padding-left:18px;border-left:1px solid var(--rule)}
+.stats dt{font-size:12px;color:var(--muted)}.stats dd{margin:0;font:600 26px var(--mono);color:var(--green)}
+button,input,select{background:#fff;font:inherit;font-size:14px;border:1px solid #c9d9d2;color:inherit;padding:0 12px;border-radius:8px;min-height:40px;min-width:0}
+button,summary,select{cursor:pointer}button:hover,summary:hover{background:#eef6f2}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #70c6b8;outline-offset:1px}
+#language{min-height:28px;font-size:12px;border-radius:6px}
+nav{justify-content:flex-start;gap:0;border-bottom:1px solid var(--rule)}
+nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:9px 20px;font-weight:600;color:var(--muted)}
+nav button[aria-pressed=true]{border-color:var(--green);color:var(--green)}nav span{font:13px var(--mono);padding-left:10px}
+.notice{border-left:3px solid #b78832;background:#fff6e6;padding:9px 14px;margin:14px 0 5px;color:#704514;font-size:14px;overflow-wrap:anywhere}
+.sticky{position:sticky;top:0;z-index:1;background:var(--bg);padding-top:14px}
+.actions{gap:8px}.actions input{flex:1;min-width:170px}.actions select{max-width:22%}
+#clear{background:var(--green);color:white;border-color:var(--green);white-space:nowrap}
+.sub{margin:10px 0}#count{font-weight:600;color:var(--green)}
+.bar,summary{display:grid;position:relative;grid-template-columns:minmax(184px,1.14fr) minmax(205px,1.4fr) minmax(120px,.62fr) minmax(118px,.52fr);gap:16px;align-items:center;padding:13px 12px 13px 31px}
+.bar{font-size:13px;font-weight:600;padding-block:8px;background:#e8f1ed;border-block:1px solid var(--rule);color:#3d5a56}
+details{border-bottom:1px solid var(--rule);overflow-wrap:anywhere}summary{list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}summary:before{content:"";position:absolute;width:6px;height:6px;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);left:11px;top:calc(50% - 4px)}
+details[open] summary:before{transform:rotate(135deg)}details[open]{background:#eef5f1}
+.purpose{font:400 13px/1.5 system-ui,sans-serif;color:var(--muted);margin-top:3px}.key{font:600 13.5px/1.6 var(--mono);color:#084d44}.body{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.group{font-size:13px;color:var(--muted)}.badge{display:inline-block;font-size:12px;font-weight:500;border-radius:5px;padding:2px 7px;background:#e6eeec;color:#3a5857}
+.good{background:#dcf2e6;color:#126144}.warn{background:#fff0d3;color:#824f10}.flag{font:12px system-ui;margin-left:6px}
+section{display:grid;grid-template-columns:128px minmax(0,1fr);gap:10px 16px;padding:8px 18px 20px 31px;font-size:13px;align-items:start}
+section span{color:var(--muted)}code{white-space:pre-wrap;font:12.5px/1.7 var(--mono);overflow-wrap:anywhere}
+section div{white-space:pre-line}.jump{min-height:28px;padding:2px 9px;margin:2px 5px 2px 0;font:12px var(--mono);max-width:100%;overflow-wrap:anywhere}
+footer{margin:22px 0 0;line-height:1.8}.empty{text-align:center;margin:42px 0;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:940px){.heading{display:block}.stats{margin-top:17px;gap:16px}.stats div:first-child{border:none;padding:0}.stats dd{font-size:23px}.bar{display:none}.sub{border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:0}summary{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:12px 5px 12px 26px}.key,.body{grid-column:1/-1}.actions{flex-wrap:wrap}.actions input{flex:1 1 100%}.actions select{flex:1;max-width:none}.sticky{padding-top:10px}section{grid-template-columns:1fr;gap:3px;padding:0 12px 16px 26px}section span{margin-top:8px}}
+@media(max-width:610px){main{padding-top:16px}.date{display:none}.stats div{padding-left:11px}.heading{margin:21px 0 15px}.actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr) 57px;gap:6px}.actions input{grid-column:1/-1}.actions select,.actions button{width:100%;padding-inline:5px;font-size:13px}.sub span:last-child{display:none}nav button{padding-inline:12px}.stats{gap:12px}nav span{padding-left:7px}.caption{font-size:12px}#clear{font-size:13px}}
+@media print{.sticky{position:static}.actions,nav,#language{display:none}details{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><span>&gt;_</span>Codex Inventory</div><div class="status"><span id="date" class="date"></span><button id="language"></button></div></header>
+<div class="heading"><div><h1 id="title"></h1><p id="hint" class="caption"></p></div><dl class="stats" id="stats"></dl></div>
+<nav id="tabs"></nav>
+<div id="notice" class="notice" hidden></div>
+<div class="sticky">
+<div class="actions"><input type="search" id="query" autocomplete="off"><select id="group"></select><select id="filter"></select><button id="clear"></button></div>
+<div class="sub"><span id="count" aria-live="polite"></span><span id="detailHint"></span></div>
+<div id="columns" class="bar"></div></div>
+<div id="list"></div>
+<footer id="footer"></footer>
+</main>
+<script id="data" type="application/json">__INVENTORY_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent), counts=data.counts;
+let zh=data.language==='zh', skill=data.mode!=='cli';
+const tr=(cn,en)=>zh?cn:en;
+const words={
+ listed:['会话可用','Listed'], unlisted:['未列入会话','Unlisted'],unknown:['会话未知','Unknown'],
+ system:['系统内置','Built-in'],user:['用户目录','User'],project:['项目目录','Project'],plugin:['插件缓存','Plugin cache'],
+ custom:['指定目录','Custom root'],session:['会话提供','Session'],script:['配套脚本','Script'],npx:['按需工具','On demand'],
+ command:['终端命令','Command'],verified:['实测版本','Verified'],located:['已定位','Located'],failed:['检查失败','Failed'],
+ skipped:['仅定位','Path only'],timeout:['超时','Timed out'],'no-version':['未读到版本','No version'],
+ cached:['本地缓存','Cached'],missing:['未检出','Not found'],duplicates:['同名文件','Same name'],
+ used:['本次用过','Used'],multi:['多安装路径','Multiple paths'],issues:['需要关注','Review'],
+ clash:['会话同名','Same name (live)'],available:['当前 PATH','On PATH'],unreadable:['缺失或不可读','Unreadable']
+};
+function label(key){return words[key]?tr(...words[key]):key}
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function badge(text,cls=''){return el('span',text,'badge '+cls)}
+const rows=()=>skill?data.skills:data.tools;
+const problem=r=>r.notes.length>0||(skill?!r.readable:['failed','no-version','timeout','missing'].includes(r.status));
+function matches(r,f){
+ switch(f){
+ case 'clash':return r.session_duplicate;
+ case 'duplicates':return r.duplicate;
+ case 'issues':return problem(r);
+ case 'used':return r.used;
+ case 'multi':return r.paths.length>1;
+ case 'unreadable':return !r.readable;
+ case 'available':return r.kind==='command'&&r.paths.length>0;
+ default:return !f||[r.visibility,r.origin,r.kind,r.status].includes(f);
+ }
+}
+function go(isSkill,q=''){
+ skill=isSkill;setup(false);$('query').value=q;render();
+ window.scrollTo(0,0);
+}
+function appendField(section,title,value,tag='div'){
+ if(!value)return;
+ section.append(el('span',title),typeof value==='string'?el(tag,value):value);
+}
+function links(names){
+ const box=el('div');
+ for(const name of [...new Set(names)]){
+   if(data.mode==='both'){
+     const b=el('button',name,'jump'); b.onclick=()=>go(!skill,name);box.append(b);
+   }else box.append(el('code',name+' '));
+ }
+ return names.length?box:null;
+}
+function expand(section,r){
+ const add=(...a)=>appendField(section,...a);
+ if(r.notes.length)add(tr('提示','Notes'),r.notes.join('\n'));
+ if(skill){
+   if(!r.readable)add(tr('文件状态','File status'),label('unreadable'));
+   add(tr('来源','Source'),label(r.origin)); add(tr('文件路径','File'),r.path,'code');
+   if(r.target!==r.path)add(tr('实际位置','Target'),r.target,'code');
+   add(tr('同一文件的入口','Aliases'),r.aliases.join('\n'),'code');
+   add(tr('技能版本','Version'),r.version,'code');
+   add(tr('配套命令','Related CLI'),links(r.commands));
+   add(tr('用途说明','Description'),r.description);
+ }else{
+   add(tr('类型','Type'),label(r.kind));
+   r.paths.forEach((p,i)=>{
+      const title=r.kind==='command'?(i?tr('其他路径','Alternate'):tr('首选路径','Selected')):tr('路径','Path');
+      const ver=[p.version,p.package&&p.source+' '+p.package,p.status&&label(p.status)].filter(Boolean);
+      add(title,[p.path,p.target!==p.path?'→ '+p.target:'',ver.join('  ·  ')].filter(Boolean).join('\n'),'code');
+   });
+   add(tr('关联技能','Related skills'),links(r.related));
+ }
+}
+function row(r){
+ const detail=el('details'), summary=el('summary'), key=el('div',r.name,'key'), info=el('section');
+ const st=skill?r.visibility:r.status;
+ if(skill&&r.used)key.append(badge(label('used'),'good flag'));
+ if(skill&&r.duplicate)key.append(badge(r.session_duplicate?label('clash'):tr('同名','Same name'),'warn flag'));
+ if(!skill&&r.paths.length>1)key.append(badge(label('multi'),'flag'));
+ if(problem(r))key.append(badge('!','warn flag'));
+ const first=(r.paths||[])[0]||{};
+ if(!skill&&r.purpose?.length)key.append(el("div",tr(...r.purpose),"purpose"));
+ const desc=skill?(r.description||label(r.origin)):(first.version||[first.source,first.package].filter(Boolean).join(' ')||'—');
+ const status=el('div');status.append(badge(label(st),problem(r)?'warn':(['listed','verified'].includes(st)?'good':'')));
+ summary.append(key,el('div',desc,'body'),el('div',r.category,'group'),status);
+ detail.append(summary,info);
+ detail.addEventListener('toggle',()=>{if(detail.open&&!info.childElementCount)expand(info,r)});
+ return detail;
+}
+function render(){
+ const words=$('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean),g=$('group').value,f=$('filter').value;
+ const visible=rows().filter(r=>(!g||g===r.category)&&matches(r,f)&&words.every(w=>JSON.stringify(Object.values(r)).toLowerCase().includes(w)));
+ const list=$('list');list.replaceChildren(...visible.map(row));
+ if(!visible.length)list.append(el('div',tr('没有匹配项，试试清空筛选条件。','No matches. Try clearing the filters.'),'empty'));
+ $('count').textContent=visible.length+' / '+rows().length+tr(' 条记录',' records')+'  ·  '+new Set(visible.map(x=>x.name)).size+tr(' 个名称',' names');
+}
+function setup(initial){
+ const n=counts,known=data.session!=='none';
+ document.documentElement.lang=zh?'zh-Hans':'en';
+ $('date').textContent=data.date.slice(0,10);$('language').textContent=tr('English','中文');
+ $('title').textContent=skill?tr('技能清单','Skill inventory'):tr('命令行工具','Command-line tools');
+ $('hint').textContent=skill?(
+ data.session==='complete'?tr('默认显示会话列出的技能。选择全部记录可对照磁盘和插件缓存。','Showing this session. Choose all records to compare disk and plugin caches.'):
+ data.session==='partial'?tr('会话清单不完整，其余记录的会话状态未知。','Partial manifest. Other files have unknown visibility.'):
+ tr('没有提供会话清单。文件存在不能证明本次会话可以使用它。','No manifest. Files on disk do not establish session visibility.')
+ ):tr('每个命令按路径优先级列出。版本核验不代表账号已登录。','Paths follow lookup order. Version checks do not verify sign-in.');
+ const stats=skill?(known?[[n.listed,tr('会话条目','Listed')],[n.listed_names,tr('不同名称','Names')],[n.listed_duplicates.length,tr('同名组','Collisions')]]:
+ [[n.files,tr('发现文件','Files')],[n.readable,tr('可读取','Readable')],[n.files-n.readable,tr('不可读取','Unreadable')]]):
+ [[n.commands,tr('终端命令','On PATH')],[n.verified,tr('实测版本','Verified')],[n.scripts,tr('配套脚本','Scripts')]];
+ $('stats').replaceChildren(...stats.map(([v,k])=>{const d=el('div');d.append(el('dd',v),el('dt',k));return d}));
+ $('tabs').replaceChildren();
+ for(const [enabled,s,name,size] of [[data.mode!=='cli',true,'Skills',n.records],[data.mode!=='skills',false,'CLI',data.tools.length]]){
+   if(!enabled)continue;
+   const b=el('button',name);b.append(el('span',size));b.setAttribute('aria-pressed',String(skill===s));b.onclick=()=>{skill=s;setup(true);render();window.scrollTo(0,0)};$('tabs').append(b);
+ }
+ const notes=[...new Set(rows().flatMap(r=>r.notes))];
+ $('notice').hidden=!notes.length;$('notice').textContent=notes.join(' · ');
+ $('query').placeholder=tr('搜索名称、用途或路径','Search names, descriptions or paths');
+ $('query').setAttribute('aria-label',$('query').placeholder);$('query').value='';
+ $('group').replaceChildren(new Option(tr('全部分类','All categories'),''));
+ for(const cat of [...new Set(rows().map(r=>r.category))].sort())$('group').add(new Option(cat,cat));
+ $('filter').replaceChildren(new Option(tr('全部记录','All records'),''));
+ const filters=skill?['listed','unlisted','unknown','used','clash','duplicates','unreadable','system','user','project','plugin','custom']:
+ ['available','verified','multi','issues','command','npx','script','cached','missing','failed','timeout','skipped'];
+ for(const key of filters){
+   const c=rows().filter(r=>matches(r,key)).length;
+   if(c||key==='listed'&&known)$('filter').add(new Option(label(key)+' · '+c,key));
+ }
+ if(initial&&skill&&known)$('filter').value='listed';
+ $('group').setAttribute('aria-label',tr('分类','Category'));$('filter').setAttribute('aria-label',tr('筛选','Filter'));
+ $('clear').textContent=tr('重置','Reset');
+ $('detailHint').textContent=tr('展开查看路径与关联项','Expand for paths and connections');
+ const titles=skill?[tr('技能名称','Skill'),tr('用途','Description'),tr('分类','Category'),tr('会话状态','Visibility')]:
+ [tr('命令或脚本','Command or script'),tr('首选版本或包版本','Version or package'),tr('分类','Category'),tr('核验状态','Evidence')];
+ $('columns').replaceChildren(...titles.map(t=>el('span',t)));
+ $('footer').textContent=tr('本地快照 · ~ 表示用户主目录。技能和工具的关联仅供参考。缓存包、脚本与 CLI 入口分开统计。请勿公开包含私人路径的报告。','Local snapshot · ~ is the home directory. Links are hints. Caches, scripts and commands count separately. Keep private paths out of public reports.');
+ if(data.diagnostics.length){const diag=el('details');diag.append(el('summary',tr('扫描提示','Scan notices')+' · '+data.diagnostics.length),el('code',data.diagnostics.join('\n')));$('footer').append(diag)}
+}
+function update(){render();if(window.scrollY>0)window.scrollTo(0,Math.max(0,$('tabs').offsetTop))}
+$('group').onchange=$('filter').onchange=$('query').oninput=update;
+$('clear').onclick=()=>{$('query').value=$('filter').value=$('group').value='';update()};
+$('language').onclick=()=>{
+ const old=[$('query').value,$('group').value,$('filter').value];zh=!zh;setup(false);
+ [$('query').value,$('group').value,$('filter').value]=old;render();
+};
+setup(true);render();
+</script>
+</body></html>
